@@ -1,8 +1,10 @@
 import { Request, Response } from "express";
 import userService from "../services/user.service";
+import { PaginationParams } from "../types/pagination.types";
+import { PartialUserUpdate, UserCreate } from "../types/user.types";
 
 const userController = {
-  async getAllUsers (req: Request, res: Response) {
+  async getAllUsers (req: Request<{},{},{}, PaginationParams>, res: Response) {
     try {
       const { page = 1, limit = 10 } = req.query;
       const { users, metadata } = await userService.getAllUsers(Number(page), Number(limit));
@@ -27,7 +29,7 @@ const userController = {
     }
   },
 
-  async createUser (req: Request, res: Response) {
+  async createUser (req: Request<{}, {}, UserCreate>, res: Response) {
     try {
       const userData = req.body;
       const { data: newUser, error } = await userService.createUser(userData);
@@ -43,7 +45,7 @@ const userController = {
     }
   },
 
-  async updateUser (req: Request<{ id: string }, {}, Partial<{ email: string; name: string; username: string; password: string; countryCode: string; }>>, res: Response) {
+  async updateUser (req: Request<{ id: string }, {}, PartialUserUpdate>, res: Response) {
     try {
       const { id } = req.params;
       const userData = req.body;

@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { CountryCreate, PartialCountryUpdate } from "../types/country.types";
 const prisma = new PrismaClient();
 
 const countryService = {
@@ -25,7 +26,7 @@ const countryService = {
       }
     }
   },
-  async createCountry(countryData: { name: string; code: string }) {
+  async createCountry(countryData: CountryCreate) {
     try {
       // Check if country with the same code already exists
       const existingCountry = await prisma.country.findUnique({
@@ -49,7 +50,7 @@ const countryService = {
     }
   },
 
-  async updateCountry(id: string, countryData: { name?: string; code?: string }) {
+  async updateCountry(id: string, countryData: PartialCountryUpdate) {
     try {
       // Validate if country exists and if new code is unique
       const errors: string[] = [];

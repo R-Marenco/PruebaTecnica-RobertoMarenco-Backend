@@ -12,7 +12,7 @@ const authController = {
         return res.status(401).json({ data: null, message: "Invalid credentials" });
       }
 
-      res.status(200).json({ data: {token: token}, message: "Login successful" });
+      res.status(200).json({ data: token, message: "Login successful" });
     } catch (error) {
       console.error("Login error:", error);
       res.status(500).json({ data: null, message: "Internal server error" });

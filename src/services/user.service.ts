@@ -1,5 +1,6 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { generateSalt, hashPassword } from "../helpers/generatePassword";
+import { PartialUserUpdate, UserCreate } from "../types/user.types";
 
 const prisma = new PrismaClient();
 
@@ -56,7 +57,7 @@ const userService = {
     });
   },
 
-  async createUser(userData: { email: string; name: string; username: string; password: string; countryCode: string; }) {
+  async createUser(userData: UserCreate) {
     try {
       // Validate uniqueness of email and username, and existence of country
       const errors: string[] = [];
@@ -110,7 +111,7 @@ const userService = {
     }
   },
 
-  async updateUser(userId: string, userData: Partial<{ email: string; name: string; username: string; password: string; countryCode: string; }>) {
+  async updateUser(userId: string, userData: PartialUserUpdate) {
     try {
       // Fetch existing user
       const user = await prisma.user.findUnique({ where: { id: userId } });
@@ -119,9 +120,9 @@ const userService = {
       // Validate uniqueness of email and username, and existence of country
       const errors: string[] = [];
 
-      const [existingEmail, existingUsername, country] = await prisma.$transaction([
-        prisma.user.findUnique({ where: { email: userData.email } }),
-        prisma.user.findUnique({ where: { username: userData.username } }),
+      const [existingEmail, existingUsername, country] = await Promise.all([
+        userData.email ? prisma.user.findUnique({ where: { email: userData.email } }) : Promise.resolve(null),
+        userData.username ? prisma.user.findUnique({ where: { username: userData.username } }): Promise.resolve(null),
         userData.countryCode ? prisma.country.findUnique({ where: { code: userData.countryCode } }) : Promise.resolve(null),
       ]);
 
